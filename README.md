@@ -1,10 +1,23 @@
 # GhostBug AI — Adaptive Logical Bug Discovery
 
-Portfolio project 02 · Bin-Zor · v0.2.0
+Portfolio project 02 · Bin-Zor · v0.3.0
 
 GhostBug is an explainable search-based software testing prototype. Given a bounded integer input domain, a candidate implementation and a trusted reference expression (oracle), it generates counterexamples to the candidate. It uses no LLM, external service, or paid API. The custom search combines established techniques (branch distance, boundary-value generation, feedback-guided mutation and differential testing); it is not a claim of a novel scientific algorithm or a trained neural network.
 
-## V0.2: Interactive search lab
+## V0.3: Reproducible regression and learning
+
+- Counterexample minimization: a bounded greedy search simplifies inputs while preserving the exact target and oracle results. The dashboard automatically applies it; the CLI uses `--shrink`. It has its own 200-attempt budget and is not guaranteed to find a global minimum.
+- Persistent policy: explicitly opt in with `--strategy learned --policy-file .ghostbug/policy.json`. Stores aggregate action counts and rewards, not expressions or input data. The previous policy is reported via its usage count. Use a fresh policy file to reproduce a fresh run; archive the initial state for exact replay. Single-writer local use only. No guarantee that reuse improves accuracy.
+- CI gate: `--fail-on-bug` returns exit status 1 when a discrepancy is discovered (normal mode returns 0). Benchmark mode remains informational.
+- CI now includes a real Chromium end-to-end test, report download and regression export.
+
+Example:
+
+```bash
+python -m ghostbug examples/shipping.json --shrink --strategy learned --policy-file .ghostbug/policy.json
+```
+
+## Interactive search lab
 
 Run locally from the repository root:
 
@@ -14,7 +27,7 @@ python -m ghostbug.dashboard
 
 Open http://127.0.0.1:8090. Configure integer input bounds, target, oracle, strategy, seed and budget. The browser streams progress events, shows the first counterexample and can export a JSON report or a Python regression test. The regression test is intentionally red for the original buggy implementation; edit its embedded target expression to test a fix.
 
-The optional **Adaptive policy** strategy learns within a search run: an epsilon-greedy multi-armed bandit selects random exploration, boundary mutation or local mutation according to observed comparison coverage, distance improvements and first mismatch. It starts afresh for each run; no persistent training, neural model or claim of improved accuracy. CLI: `--strategy learned`.
+The optional **Adaptive policy** strategy learns within a search run: an epsilon-greedy multi-armed bandit selects random exploration, boundary mutation or local mutation according to observed comparison coverage, distance improvements and first mismatch. By default it starts afresh for each run; optional CLI policy persistence is described above. No neural model or claim of improved accuracy. CLI: `--strategy learned`.
 
 C# mode accepts a restricted, typed expression syntax: integers, arithmetic + - *, comparisons, Boolean operators, parentheses and ternary conditionals. It does not compile C#, support statements/methods, division/modulo, or reproduce CLR overflow semantics. The integer interpreter uses its own bounded arithmetic. Use trusted local input only; the local HTTP server is not production hardened.
 
@@ -41,7 +54,7 @@ Windows: use `py` instead of `python` if necessary.
 }
 ```
 
-The report identifies input `weight=731, orders=417`, actual `0`, expected `5`, and the evaluated comparisons with their distances. The oracle is supplied by the user; it is not automatically inferred from code. The CLI reports a counterexample in JSON, including reproducible seed and test number. `--output result.json` saves the report. Finding a discrepancy is a normal result and does not change the process exit code.
+The report identifies input `weight=731, orders=417`, actual `0`, expected `5`, and the evaluated comparisons with their distances. The oracle is supplied by the user; it is not automatically inferred from code. The CLI reports a counterexample in JSON, including reproducible seed and test number. `--output result.json` saves the report. Finding a discrepancy is a normal result unless the optional --fail-on-bug CI gate is enabled.
 
 ## Algorithm (Ghost Search (guided baseline, v0.1))
 
@@ -75,7 +88,7 @@ flowchart TD
 - Inputs are 1–8 bounded integers; expression size, AST nodes, arithmetic and test budget are capped. This is a local prototype, not a security sandbox for hostile multi-user workloads.
 - Counterexamples are relative to the reference implementation and supported interpreter semantics, which may differ from C# (e.g. negative division).
 - A clean test run does not prove absence of bugs. Oracle correctness is the user's responsibility.
-- Not a trained ML model. Future work: persistent learning, real-world benchmarks, exact language adapters, counterexample minimization and CI exit codes.
+- Not a trained ML model. Future work: real-world benchmarks, full language adapters and stronger minimization.
 
 ## Deutsch
 

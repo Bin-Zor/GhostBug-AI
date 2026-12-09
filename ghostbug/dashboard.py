@@ -5,6 +5,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from .engine import Spec, search
 from .csharp import translate
+from .shrink import minimize
 
 ROOT=Path(__file__).with_name('web')
 ASSETS={'/':('index.html','text/html'),'/app.js':('app.js','application/javascript'),'/style.css':('style.css','text/css')}
@@ -27,7 +28,7 @@ def prepare(data):
     return spec,Spec.from_dict(spec),budget,seed,strategy
 
 def regression(spec,result):
-    bug=result['counterexample']
+    bug=result.get('minimized_counterexample') or result['counterexample']
     if not bug: return None
     # Export an executable unittest; the expected tuple is fixed at discovery time.
     return ("import unittest\nfrom ghostbug.engine import Spec\n\n"
@@ -77,6 +78,8 @@ class Handler(BaseHTTPRequestHandler):
             self.wfile.write((json.dumps(obj)+'\n').encode()); self.wfile.flush()
         try:
             result=search(spec,budget,seed,strategy,lambda p:send({'event':'progress','data':p}))
+            if result['counterexample']:
+                result['minimized_counterexample']=minimize(spec,result['counterexample'])
             send({'event':'result','data':result,'regression':regression(source,result)})
         except (BrokenPipeError,ConnectionResetError):
             pass

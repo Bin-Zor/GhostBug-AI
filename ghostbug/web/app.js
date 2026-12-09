@@ -8,7 +8,7 @@ const presets={
 function preset(){const p=presets[$('preset').value];$('language').value=p.language;$('bounds').value=JSON.stringify(p.inputs,null,2);$('target').value=p.target;$('oracle').value=p.oracle;}
 $('preset').addEventListener('change',preset);preset();
 let result=null, regression=null;
-function update(d){$('executed').textContent=d.executed;$('coverage').textContent=d.covered_outcomes+' / '+d.total_outcomes;$('progress').value=d.executed;$('bug').textContent=d.counterexample?JSON.stringify(d.counterexample,null,2):'No counterexample found so far.';}
+function update(d){$('executed').textContent=d.executed;$('coverage').textContent=d.covered_outcomes+' / '+d.total_outcomes;$('progress').value=d.executed;$('bug').textContent=d.counterexample?JSON.stringify(d.minimized_counterexample || d.counterexample,null,2):'No counterexample found so far.';}
 function save(name,content,type){const url=URL.createObjectURL(new Blob([content],{type}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 $('report').onclick=()=>save('ghostbug-report.json',JSON.stringify(result,null,2),'application/json');
 $('regression').onclick=()=>save('test_regression.py',regression,'text/plain');

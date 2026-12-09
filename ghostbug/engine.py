@@ -87,13 +87,18 @@ class Spec:
         return cls(str(data.get('name','unnamed')),bounds,Expression(data['target'],bounds),Expression(data['oracle'],bounds))
 
 
-def search(spec, budget=200, seed=7, strategy='guided', on_progress=None):
+def search(spec, budget=200, seed=7, strategy='guided', on_progress=None, prior_policy=None):
     if type(budget) is not int or not 1<=budget<=100000: raise ValueError('Budget must be 1–100000')
     if strategy not in ('guided','random','learned'): raise ValueError('Unknown strategy')
     rng=random.Random(seed); names=list(spec.bounds); ranges=list(spec.bounds.values())
     archive={}; covered=set(); seen=set(); first=None; executed=0; invalid_oracle=0
     arms = ('random', 'boundary', 'local')
     policy = {arm: {'uses': 0, 'reward': 0.0} for arm in arms}
+    if prior_policy is not None:
+        if strategy != 'learned': raise ValueError('Prior policy requires learned strategy')
+        from .policy import validate
+        policy = validate(prior_policy)
+    prior_uses = sum(a['uses'] for a in policy.values())
     chosen = None
     def random_case(): return tuple(rng.randint(lo,hi) for lo,hi in ranges)
     interesting=[]
@@ -176,4 +181,4 @@ def search(spec, budget=200, seed=7, strategy='guided', on_progress=None):
     return {'name':spec.name,'strategy':strategy,'seed':seed,'budget':budget,'executed':executed,
             'covered_outcomes':len(covered),'total_outcomes':2*len(spec.target.ids),
             'invalid_oracle_cases':invalid_oracle,'counterexample':first,
-            'policy':policy if strategy == 'learned' else None}
+            'policy':policy if strategy == 'learned' else None, 'prior_policy_uses':prior_uses}
