@@ -1,0 +1,6 @@
+{
+  "name": "Unhandled division by zero",
+  "inputs": {"count": [-1000, 1000]},
+  "target": "100 // count",
+  "oracle": "0 if count == 0 else 100 // count"
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Off-by-one discount threshold",
+  "inputs": {"amount": [0, 1000]},
+  "target": "amount * 9 // 10 if amount > 250 else amount",
+  "oracle": "amount * 9 // 10 if amount >= 250 else amount"
+}

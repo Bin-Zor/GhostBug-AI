@@ -1,0 +1,19 @@
+{
+  "spec": "Unhandled division by zero",
+  "budget_per_trial": 100,
+  "first_seed": 7,
+  "strategies": {
+    "guided": {
+      "trials": 30,
+      "hits": 30,
+      "median_tests_to_first_hit_successful_runs_only": 5,
+      "mean_branch_outcomes": 0
+    },
+    "random": {
+      "trials": 30,
+      "hits": 1,
+      "median_tests_to_first_hit_successful_runs_only": 73,
+      "mean_branch_outcomes": 0
+    }
+  }
+}

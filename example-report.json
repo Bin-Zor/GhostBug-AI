@@ -1,0 +1,37 @@
+{
+  "name": "Rare shipping discount boundary bug",
+  "strategy": "guided",
+  "seed": 7,
+  "budget": 200,
+  "executed": 200,
+  "covered_outcomes": 4,
+  "total_outcomes": 4,
+  "invalid_oracle_cases": 0,
+  "counterexample": {
+    "inputs": {
+      "weight": 731,
+      "orders": 417
+    },
+    "actual": [
+      "value",
+      "int",
+      0
+    ],
+    "expected": [
+      "value",
+      "int",
+      5
+    ],
+    "test_number": 51,
+    "trace": {
+      "B1:weight == 731": {
+        "true_distance": 0,
+        "false_distance": 1
+      },
+      "B2:orders == 417": {
+        "true_distance": 0,
+        "false_distance": 1
+      }
+    }
+  }
+}

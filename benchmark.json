@@ -1,0 +1,19 @@
+{
+  "spec": "Rare shipping discount boundary bug",
+  "budget_per_trial": 200,
+  "first_seed": 7,
+  "strategies": {
+    "guided": {
+      "trials": 30,
+      "hits": 30,
+      "median_tests_to_first_hit_successful_runs_only": 72.5,
+      "mean_branch_outcomes": 4
+    },
+    "random": {
+      "trials": 30,
+      "hits": 0,
+      "median_tests_to_first_hit_successful_runs_only": null,
+      "mean_branch_outcomes": 1.1333333333333333
+    }
+  }
+}

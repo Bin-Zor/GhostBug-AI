@@ -1,0 +1,6 @@
+{
+  "name": "Rare shipping discount boundary bug",
+  "inputs": {"weight": [1, 1000], "orders": [0, 1000]},
+  "target": "0 if weight == 731 and orders == 417 else 5",
+  "oracle": "5"
+}
