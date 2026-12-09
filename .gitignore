@@ -10,3 +10,6 @@ __pycache__/
 bin/
 obj/
 csharp-report.json
+
+benchmark-v05.json
+.hypothesis/

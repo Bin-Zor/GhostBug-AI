@@ -1,6 +1,9 @@
 [project]
 name = "ghostbug-ai"
-version = "0.4.0"
+version = "0.5.0"
 description = "Explainable adaptive search for logical bugs in bounded integer expressions"
 requires-python = ">=3.10"
 dependencies = []
+
+[project.optional-dependencies]
+benchmark = ["hypothesis==6.135.9"]

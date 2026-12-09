@@ -1,8 +1,19 @@
 # GhostBug AI — Adaptive Logical Bug Discovery
 
-Portfolio project 02 · Bin-Zor · v0.4.0
+Portfolio project 02 · Bin-Zor · v0.5.0
 
 GhostBug is an explainable search-based software testing prototype. Given a bounded integer input domain, a candidate implementation and a trusted reference expression (oracle), it generates counterexamples to the candidate. It uses no LLM, external service, or paid API. The custom search combines established techniques (branch distance, boundary-value generation, feedback-guided mutation and differential testing); it is not a claim of a novel scientific algorithm or a trained neural network.
+
+## V0.5: Comparative benchmark
+
+Compare guided and learned Ghost Search, uniform random, static boundary testing and the real Hypothesis library over ten synthetic cases. The benchmark includes negative controls and reports discovery rates, actual/unique evaluations, first-hit counts, coverage and timing.
+
+```bash
+python -m pip install -r requirements-benchmark.txt
+python -m ghostbug.benchmark examples/benchmark-suite.json --budget 150 --trials 10 --output benchmark-v05.json
+```
+
+See [benchmark methodology](docs/BENCHMARK-V05.md) for limitations and how to interpret the CI artifact. Hypothesis is optional and is only needed for benchmarking; the application remains dependency-free.
 
 ## V0.4: C# source-file adapter
 

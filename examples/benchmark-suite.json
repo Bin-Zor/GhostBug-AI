@@ -1,0 +1,146 @@
+[
+  {
+    "name": "Rare equality conjunction",
+    "has_bug": true,
+    "inputs": {
+      "weight": [
+        1,
+        1000
+      ],
+      "orders": [
+        0,
+        1000
+      ]
+    },
+    "target": "0 if weight == 731 and orders == 417 else 5",
+    "oracle": "5"
+  },
+  {
+    "name": "Off-by-one boundary",
+    "has_bug": true,
+    "inputs": {
+      "amount": [
+        0,
+        1000
+      ]
+    },
+    "target": "amount * 9 // 10 if amount > 250 else amount",
+    "oracle": "amount * 9 // 10 if amount >= 250 else amount"
+  },
+  {
+    "name": "Division exception",
+    "has_bug": true,
+    "inputs": {
+      "count": [
+        -1000,
+        1000
+      ]
+    },
+    "target": "100 // count",
+    "oracle": "0 if count == 0 else 100 // count"
+  },
+  {
+    "name": "Nonlinear equality",
+    "has_bug": true,
+    "inputs": {
+      "x": [
+        0,
+        1000
+      ]
+    },
+    "target": "0 if x * x == 136161 else 1",
+    "oracle": "1"
+  },
+  {
+    "name": "Cross-variable relation",
+    "has_bug": true,
+    "inputs": {
+      "x": [
+        0,
+        1000
+      ],
+      "y": [
+        0,
+        1000
+      ]
+    },
+    "target": "0 if x + y == 937 else 1",
+    "oracle": "1"
+  },
+  {
+    "name": "Arithmetic-only discrepancy",
+    "has_bug": true,
+    "inputs": {
+      "x": [
+        -1000,
+        1000
+      ],
+      "y": [
+        -1000,
+        1000
+      ]
+    },
+    "target": "x + y",
+    "oracle": "x - y"
+  },
+  {
+    "name": "Remainder region",
+    "has_bug": true,
+    "inputs": {
+      "x": [
+        0,
+        10000
+      ]
+    },
+    "target": "0 if x % 137 == 91 else 1",
+    "oracle": "1"
+  },
+  {
+    "name": "Three-dimensional gate",
+    "has_bug": true,
+    "inputs": {
+      "a": [
+        0,
+        100
+      ],
+      "b": [
+        0,
+        100
+      ],
+      "c": [
+        0,
+        100
+      ]
+    },
+    "target": "0 if a == 29 and b == 61 and c == 83 else 1",
+    "oracle": "1"
+  },
+  {
+    "name": "Equivalent arithmetic control",
+    "has_bug": false,
+    "inputs": {
+      "x": [
+        -100,
+        100
+      ],
+      "y": [
+        -100,
+        100
+      ]
+    },
+    "target": "x + y",
+    "oracle": "y + x"
+  },
+  {
+    "name": "Equivalent conditional control",
+    "has_bug": false,
+    "inputs": {
+      "x": [
+        -100,
+        100
+      ]
+    },
+    "target": "1 if x >= 0 else 0",
+    "oracle": "0 if x < 0 else 1"
+  }
+]
