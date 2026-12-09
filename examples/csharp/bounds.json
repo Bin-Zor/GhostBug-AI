@@ -1,0 +1,5 @@
+{
+  "Discount": {"amount": [0, 1000]},
+  "Shipping": {"weight": [1, 1000], "orders": [0, 1000]},
+  "Eligible": {"age": [0, 120]}
+}

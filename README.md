@@ -1,8 +1,22 @@
 # GhostBug AI — Adaptive Logical Bug Discovery
 
-Portfolio project 02 · Bin-Zor · v0.3.0
+Portfolio project 02 · Bin-Zor · v0.4.0
 
 GhostBug is an explainable search-based software testing prototype. Given a bounded integer input domain, a candidate implementation and a trusted reference expression (oracle), it generates counterexamples to the candidate. It uses no LLM, external service, or paid API. The custom search combines established techniques (branch distance, boundary-value generation, feedback-guided mutation and differential testing); it is not a claim of a novel scientific algorithm or a trained neural network.
+
+## V0.4: C# source-file adapter
+
+Analyze a pair of source files with a JSON manifest mapping method names to parameter bounds:
+
+```bash
+python -m ghostbug.csharp_file examples/csharp/Target.cs examples/csharp/Oracle.cs examples/csharp/bounds.json --output csharp-report.json
+```
+
+The report contains method names, source line numbers, coverage, counterexamples and simplified inputs. A method absent from the manifest is listed as untested. Use `--fail-on-bug` to fail a CI step on discovered discrepancies.
+
+Supported grammar: one static class per file, optional namespace, static methods with 1–8 int parameters and int/bool return type, expression-bodied methods, single return blocks, or a single if/return followed by else/return or a fallback return. Expression operators are the existing bounded C# subset. Comments are accepted; unsupported syntax, additional classes, overloads, loops, local variables, calls, fields, division and modulo are rejected explicitly. Both files need matching selected signatures and an explicit reference implementation. The adapter does not execute user-supplied C# or compile arbitrary projects.
+
+CI additionally compiles the checked-in sample C# methods using .NET 10 and verifies the reported counterexamples against actual CLR results. This is a cross-check on the included fixture only, not a guarantee of exact C# semantics for arbitrary source. Arithmetic limits and overflow semantics still differ from the CLR.
 
 ## V0.3: Reproducible regression and learning
 
@@ -84,11 +98,11 @@ flowchart TD
 
 ## Safety and limitations
 
-- Supports bounded integer/Boolean expressions only, not arbitrary source files, Python functions, full C# programs, loops or stateful code. A limited C# expression adapter is available in the dashboard.
+- Supports bounded integer/Boolean expressions only, not arbitrary source files, Python functions, full C# programs, loops or stateful code. A limited C# expression adapter is available in the dashboard, and a strict source-pair adapter via CLI.
 - Inputs are 1–8 bounded integers; expression size, AST nodes, arithmetic and test budget are capped. This is a local prototype, not a security sandbox for hostile multi-user workloads.
 - Counterexamples are relative to the reference implementation and supported interpreter semantics, which may differ from C# (e.g. negative division).
 - A clean test run does not prove absence of bugs. Oracle correctness is the user's responsibility.
-- Not a trained ML model. Future work: real-world benchmarks, full language adapters and stronger minimization.
+- Not a trained ML model. Future work: real-world benchmarks, general Roslyn-based project analysis and stronger minimization.
 
 ## Deutsch
 

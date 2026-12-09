@@ -4,7 +4,7 @@ import re
 TOKEN = re.compile(r'\s*(\d+|[A-Za-z_][A-Za-z_0-9]*|&&|\|\||==|!=|<=|>=|[()+*!<>?:-])')
 PRECEDENCE = {'||':1,'&&':2,'==':3,'!=':3,'<':4,'>':4,'<=':4,'>=':4,'+':5,'-':5,'*':6}
 
-def translate(source, names):
+def translate(source, names, expected_type=None):
     if not isinstance(source,str) or len(source)>2000: raise ValueError('Expression length exceeds limit')
     source=source.strip(); tokens=[]; pos=0
     while pos<len(source):
@@ -55,7 +55,8 @@ def translate(source, names):
             if yk!=nk: raise ValueError('Conditional branches require matching types')
             left,kind='('+yes+' if '+left+' else '+no+')',yk
         return left,kind
-    try: result,_=parse()
+    try: result,kind=parse()
     except RecursionError as exc: raise ValueError('Expression too complex') from exc
     if peek() is not None: raise ValueError('Unexpected C# token: '+peek())
+    if expected_type is not None and kind != expected_type: raise ValueError('Return type mismatch')
     return result

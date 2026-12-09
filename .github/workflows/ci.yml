@@ -17,10 +17,19 @@ jobs:
       - run: node --check ghostbug/web/app.js
       - run: python -m unittest discover -s tests -v
       - run: python -m ghostbug examples/shipping.json --budget 200 --benchmark 30 --output benchmark-ci.json
+      - name: Analyze C# files
+        run: python -m ghostbug.csharp_file examples/csharp/Target.cs examples/csharp/Oracle.cs examples/csharp/bounds.json --output csharp-report.json
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+      - name: Verify C# counterexamples in actual CLR
+        run: dotnet run --project examples/csharp/Verify.csproj --configuration Release -- "$PWD/csharp-report.json"
       - run: python -m pip install playwright==1.56.0
       - run: python -m playwright install --with-deps chromium
       - run: python -m tests.browser_check
       - uses: actions/upload-artifact@v4
         with:
           name: ghostbug-benchmark
-          path: benchmark-ci.json
+          path: |
+            benchmark-ci.json
+            csharp-report.json
