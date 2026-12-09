@@ -8,7 +8,7 @@ from .engine import Spec, search
 def main():
     p=argparse.ArgumentParser(description='GhostBug AI — guided differential testing')
     p.add_argument('spec',type=Path); p.add_argument('--budget',type=int,default=200)
-    p.add_argument('--seed',type=int,default=7); p.add_argument('--strategy',choices=['guided','random'],default='guided')
+    p.add_argument('--seed',type=int,default=7); p.add_argument('--strategy',choices=['guided','random','learned'],default='guided')
     p.add_argument('--benchmark',type=int,metavar='TRIALS'); p.add_argument('--output',type=Path)
     args=p.parse_args()
     try:

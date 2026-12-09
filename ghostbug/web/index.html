@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>GhostBug AI | Search lab</title><link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script></head>
+<body><header><span class="logo">GHOST<span>BUG</span> / AI</span><span class="tag">LOCAL LAB · V0.2</span></header>
+<main><section class="intro"><p class="eyebrow">ADAPTIVE SOFTWARE TESTING</p><h1>Find the case you missed.</h1><p>Search bounded code expressions for reproducible logical counterexamples.</p></section>
+<div class="grid"><section class="panel"><h2>Search configuration</h2><form id="form">
+<label for="preset">Example</label><select id="preset"><option value="shipping">Rare shipping bug</option><option value="discount">Discount threshold</option><option value="csharp">C# conditional expression</option></select>
+<label for="language">Expression language</label><select id="language"><option value="python">Python subset</option><option value="csharp">C# subset</option></select>
+<label for="bounds">Input bounds (JSON)</label><textarea id="bounds" rows="3" required></textarea>
+<label for="target">Implementation under test</label><textarea id="target" rows="3" required></textarea>
+<label for="oracle">Expected implementation / oracle</label><textarea id="oracle" rows="3" required></textarea>
+<div class="smallgrid"><div><label for="strategy">Strategy</label><select id="strategy"><option value="guided">Ghost Search</option><option value="learned">Adaptive policy</option><option value="random">Random baseline</option></select></div><div><label for="budget">Test budget</label><input id="budget" type="number" min="1" max="5000" value="200" required></div><div><label for="seed">Seed</label><input id="seed" type="number" min="-2147483648" max="2147483648" value="7" required></div></div>
+<button id="run" type="submit">Run analysis</button></form></section>
+<section class="panel results"><h2>Live search results</h2><p id="status" role="status">Ready to search.</p><div class="metrics"><article><small>Executed</small><strong id="executed">0</strong></article><article><small>Comparison outcomes</small><strong id="coverage">0 / 0</strong></article></div>
+<progress id="progress" max="200" value="0" aria-label="Search progress"></progress>
+<h3>Counterexample</h3><pre id="bug">No search yet.</pre><h3>Search policy</h3><pre id="policy">Select adaptive policy to see learning statistics.</pre>
+<div class="buttons"><button id="report" type="button" disabled>Export report</button><button id="regression" type="button" disabled>Export regression test</button></div>
+<p class="hint">A counterexample depends on the supplied oracle. No match is not proof of correctness. C# mode covers expressions only, not full programs or exact CLR arithmetic.</p></section></div></main><footer>GhostBug AI · Explainable search · No external AI API</footer></body></html>

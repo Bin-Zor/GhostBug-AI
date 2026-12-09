@@ -87,11 +87,14 @@ class Spec:
         return cls(str(data.get('name','unnamed')),bounds,Expression(data['target'],bounds),Expression(data['oracle'],bounds))
 
 
-def search(spec, budget=200, seed=7, strategy='guided'):
+def search(spec, budget=200, seed=7, strategy='guided', on_progress=None):
     if type(budget) is not int or not 1<=budget<=100000: raise ValueError('Budget must be 1–100000')
-    if strategy not in ('guided','random'): raise ValueError('Unknown strategy')
+    if strategy not in ('guided','random','learned'): raise ValueError('Unknown strategy')
     rng=random.Random(seed); names=list(spec.bounds); ranges=list(spec.bounds.values())
     archive={}; covered=set(); seen=set(); first=None; executed=0; invalid_oracle=0
+    arms = ('random', 'boundary', 'local')
+    policy = {arm: {'uses': 0, 'reward': 0.0} for arm in arms}
+    chosen = None
     def random_case(): return tuple(rng.randint(lo,hi) for lo,hi in ranges)
     interesting=[]
     for lo,hi in ranges:
@@ -99,6 +102,25 @@ def search(spec, budget=200, seed=7, strategy='guided'):
         for c in spec.target.constants: vals.update((c-1,c,c+1))
         interesting.append(sorted(v for v in vals if lo<=v<=hi))
     def candidate():
+        nonlocal chosen
+        chosen = None
+        if strategy == 'learned':
+            unused = [a for a in arms if not policy[a]['uses']]
+            if unused:
+                chosen = rng.choice(unused)
+            elif rng.random() < .2:
+                chosen = rng.choice(arms)
+            else:
+                chosen = max(arms, key=lambda a: policy[a]['reward']/policy[a]['uses'])
+            if chosen == 'random': return random_case()
+            frontier = [k for k in archive if k not in covered]
+            if not archive: return tuple(rng.choice(v) for v in interesting)
+            key = rng.choice(sorted(frontier or list(archive)))
+            child = list(archive[key][1])
+            i = rng.randrange(len(names)); lo,hi = ranges[i]
+            child[i] = (rng.choice(interesting[i]) if chosen == 'boundary'
+                        else max(lo,min(hi,child[i]+rng.choice([-100,-10,-2,-1,1,2,10,100]))))
+            return tuple(child)
         if strategy=='random' or rng.random()<.25: return random_case()
         if not archive: return tuple(rng.choice(v) for v in interesting)
         frontier=[k for k in archive if k not in covered]
@@ -121,6 +143,7 @@ def search(spec, budget=200, seed=7, strategy='guided'):
     while executed<min(budget,total):
         case=candidate()
         if case in seen:
+            if chosen is not None: chosen = 'random'
             for _ in range(24):
                 case=random_case()
                 if case not in seen: break
@@ -131,15 +154,26 @@ def search(spec, budget=200, seed=7, strategy='guided'):
                 fallback_index+=1
         seen.add(case); executed+=1; inputs=dict(zip(names,case))
         actual,trace=spec.target.run(inputs); expected,_=spec.oracle.run(inputs)
+        prior_covered = len(covered); improved = 0; new_bug = False
         for key,(dt,df) in trace.items():
             for outcome,dist in ((True,dt),(False,df)):
                 k=(key,outcome)
                 if dist==0: covered.add(k)
-                if k not in archive or dist<archive[k][0]: archive[k]=(dist,case)
+                if k not in archive or dist<archive[k][0]:
+                    archive[k]=(dist,case); improved += 1
         if expected[0]=='error': invalid_oracle+=1
         elif actual!=expected and first is None:
+            new_bug = True
             first={'inputs':inputs,'actual':actual,'expected':expected,'test_number':executed,
                    'trace':{k:{'true_distance':v[0],'false_distance':v[1]} for k,v in trace.items()}}
+        if chosen is not None:
+            policy[chosen]['uses'] += 1
+            policy[chosen]['reward'] += 2*(len(covered)-prior_covered) + .1*improved + 5*int(new_bug)
+        if on_progress and (executed == 1 or executed % 10 == 0 or new_bug or executed == min(budget,total)):
+            on_progress({'executed':executed,'budget':budget,'covered_outcomes':len(covered),
+                         'total_outcomes':2*len(spec.target.ids),'counterexample':first,
+                         'invalid_oracle_cases':invalid_oracle})
     return {'name':spec.name,'strategy':strategy,'seed':seed,'budget':budget,'executed':executed,
             'covered_outcomes':len(covered),'total_outcomes':2*len(spec.target.ids),
-            'invalid_oracle_cases':invalid_oracle,'counterexample':first}
+            'invalid_oracle_cases':invalid_oracle,'counterexample':first,
+            'policy':policy if strategy == 'learned' else None}
