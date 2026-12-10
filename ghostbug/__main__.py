@@ -3,12 +3,14 @@ import json
 from pathlib import Path
 from statistics import median
 from .engine import Spec, search
+from . import __version__
 from .shrink import minimize
 from .policy import load, save
 
 
 def main():
     p=argparse.ArgumentParser(description='GhostBug AI — guided differential testing')
+    p.add_argument('--version',action='version',version=__version__)
     p.add_argument('spec',type=Path); p.add_argument('--budget',type=int,default=200)
     p.add_argument('--seed',type=int,default=7); p.add_argument('--strategy',choices=['guided','random','learned'],default='guided')
     p.add_argument('--benchmark',type=int,metavar='TRIALS'); p.add_argument('--output',type=Path)
@@ -17,6 +19,9 @@ def main():
     p.add_argument('--fail-on-bug',action='store_true',help='Exit 1 when a counterexample is found')
     args=p.parse_args()
     try:
+        if args.output and args.output.resolve()==args.spec.resolve(): raise ValueError('Output must not overwrite input spec')
+        if args.benchmark is not None and (args.fail_on_bug or args.shrink): raise ValueError('Benchmark mode does not support CI gate or shrinking')
+        if args.benchmark is not None and args.budget*args.benchmark*2>2_000_000: raise ValueError('Combined benchmark budget exceeds 2 million')
         if args.spec.stat().st_size>100_000: raise ValueError('Spec too large')
         spec=Spec.from_dict(json.loads(args.spec.read_text(encoding='utf-8')))
         if args.policy_file and (args.strategy!='learned' or args.benchmark is not None):
@@ -41,6 +46,8 @@ def main():
     output=json.dumps(result,indent=2,ensure_ascii=False)+'\n'
     if args.output: args.output.write_text(output,encoding='utf-8')
     print(output,end='')
-    if args.fail_on_bug and result.get('counterexample'): raise SystemExit(1)
+    if args.fail_on_bug:
+        if result.get('invalid_oracle_cases'): raise SystemExit(2)
+        if result.get('counterexample'): raise SystemExit(1)
 
 if __name__=='__main__': main()

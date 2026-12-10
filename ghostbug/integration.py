@@ -4,6 +4,8 @@ import hashlib
 import json
 from pathlib import Path
 import xml.etree.ElementTree as ET
+from urllib.parse import quote
+from .reports import xml_safe
 from . import __version__
 from .engine import Spec, search
 from .csharp_file import analyze
@@ -33,7 +35,7 @@ def execute(config_path):
     root=config_path.resolve().parent
     raw=read(config_path)
     config=json.loads(raw)
-    if not isinstance(config,dict) or config.get('schema_version')!=1:
+    if not isinstance(config,dict) or type(config.get('schema_version')) is not int or config.get('schema_version')!=1:
         raise ValueError('Expected config schema_version 1')
     cases=config.get('cases')
     if not isinstance(cases,list) or not 1<=len(cases)<=MAX_CASES:
@@ -101,16 +103,16 @@ def junit(report):
     failures=errors=0
     for case in report['cases']:
         for m in case['methods']:
-            test=ET.SubElement(suite,'testcase',classname=case['id'],name=m['name'])
-            if m['counterexample']:
+            test=ET.SubElement(suite,'testcase',classname=xml_safe(case['id']),name=xml_safe(m['name']))
+            if m['counterexample'] and not m['invalid_oracle_cases']:
                 failures+=1
                 ET.SubElement(test,'failure',message='Reference discrepancy').text=json.dumps(m.get('minimized_counterexample') or m['counterexample'])
             if m['invalid_oracle_cases']:
                 errors+=1
-                ET.SubElement(test,'error',message='Invalid oracle evaluations').text=str(m['invalid_oracle_cases'])
+                ET.SubElement(test,'error',message='Invalid oracle evaluations').text=json.dumps({'invalid_oracle_cases':m['invalid_oracle_cases'],'counterexample':m['counterexample']})
         for name in case['untested_target_methods']:
             errors+=1
-            test=ET.SubElement(suite,'testcase',classname=case['id'],name=name)
+            test=ET.SubElement(suite,'testcase',classname=xml_safe(case['id']),name=xml_safe(name))
             ET.SubElement(test,'error',message='Method not selected in manifest')
     suite.set('failures',str(failures));suite.set('errors',str(errors))
     return ET.tostring(suite,encoding='unicode',xml_declaration=True)
@@ -121,7 +123,7 @@ def sarif(report):
         for m in case['methods']:
             if not m['counterexample']:continue
             bug=m.get('minimized_counterexample') or m['counterexample']
-            physical={'artifactLocation':{'uri':Path(m['location']).as_posix()}}
+            physical={'artifactLocation':{'uri':quote(Path(m['location']).as_posix(),safe='/')}}
             if 'target_line' in m:physical['region']={'startLine':m['target_line']}
             results.append({'ruleId':'GHOSTBUG001','level':'error',
                             'message':{'text':f"{m['name']}: expected {bug['expected']!r}; actual {bug['actual']!r}; inputs {bug['inputs']!r}"},

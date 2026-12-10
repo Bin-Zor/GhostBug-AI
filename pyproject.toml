@@ -1,9 +1,14 @@
 [project]
 name = "ghostbug-ai"
-version = "0.6.0"
+version = "1.0.0"
 description = "Explainable adaptive search for logical bugs in bounded integer expressions"
 requires-python = ">=3.10"
 dependencies = []
+readme = "README.md"
+authors = [{name = "Bin-Zor"}]
+
+[project.urls]
+Repository = "https://github.com/Bin-Zor/GhostBug-AI"
 
 [project.optional-dependencies]
 benchmark = ["hypothesis==6.135.9"]

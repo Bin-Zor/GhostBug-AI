@@ -23,6 +23,6 @@ $('form').addEventListener('submit',async e=>{
   function consume(line){if(!line.trim())return;const msg=JSON.parse(line);update(msg.data);if(msg.event==='result'){result=msg.data;regression=msg.regression;$('policy').textContent=result.policy?JSON.stringify(result.policy,null,2):'Not using adaptive policy.';}}
   while(true){const {done,value}=await reader.read();if(done){buffer+=decoder.decode();consume(buffer);break;}buffer+=decoder.decode(value,{stream:true});const lines=buffer.split('\n');buffer=lines.pop();lines.forEach(consume);}
   if(!result)throw new Error('Search ended before a final result.');
-  $('status').textContent=result.counterexample?'Counterexample found.':'Search completed without a counterexample.';$('progress').max=result.executed;$('report').disabled=false;$('regression').disabled=!regression;
+  $('status').textContent=result.invalid_oracle_cases?'Incomplete analysis: '+result.invalid_oracle_cases+' invalid oracle evaluations.':result.counterexample?'Counterexample found.':'Search completed without a counterexample.';$('progress').max=result.executed;$('report').disabled=false;$('regression').disabled=!regression;
  }catch(error){$('status').textContent=error.message;}finally{$('run').disabled=false;}
 });

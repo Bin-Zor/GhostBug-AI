@@ -1,6 +1,7 @@
 """Local-only HTTP dashboard; expressions are never executed as arbitrary code."""
 import argparse
 import json
+import socket
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from .engine import Spec, search
@@ -41,6 +42,10 @@ def regression(spec,result):
             "if __name__ == '__main__':\n    unittest.main()\n")
 
 class Handler(BaseHTTPRequestHandler):
+    timeout = 5
+    server_version = 'GhostBug'
+    sys_version = ''
+
     def authorized(self):
         port=self.server.server_port
         hosts={f'127.0.0.1:{port}',f'localhost:{port}'}
@@ -68,9 +73,16 @@ class Handler(BaseHTTPRequestHandler):
         if self.path!='/api/search': return self.reply(404,{'error':'Not found'})
         if self.headers.get_content_type()!='application/json': return self.reply(415,{'error':'JSON required'})
         try:
+            if self.headers.get('Transfer-Encoding') or len(self.headers.get_all('Content-Length',[]))!=1:
+                return self.reply(400,{'error':'One Content-Length required; transfer encoding not supported'})
             n=int(self.headers.get('Content-Length','0'))
             if not 1<=n<=20000: return self.reply(413,{'error':'Body too large or empty'})
-            source,spec,budget,seed,strategy=prepare(json.loads(self.rfile.read(n)))
+            body=self.rfile.read(n)
+            if len(body)!=n: return self.reply(400,{'error':'Incomplete body'})
+            source,spec,budget,seed,strategy=prepare(json.loads(body))
+        except socket.timeout:
+            self.close_connection=True
+            return
         except (ValueError,TypeError,KeyError,UnicodeError,RecursionError) as exc:
             return self.reply(400,{'error':str(exc)})
         self.headers_for(200,'application/x-ndjson')

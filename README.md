@@ -1,8 +1,16 @@
 # GhostBug AI — Adaptive Logical Bug Discovery
 
-Portfolio project 02 · Bin-Zor · v0.6.0
+Portfolio project 02 · Bin-Zor · v1.0.0
 
 GhostBug is an explainable search-based software testing prototype. Given a bounded integer input domain, a candidate implementation and a trusted reference expression (oracle), it generates counterexamples to the candidate. It uses no LLM, external service, or paid API. The custom search combines established techniques (branch distance, boundary-value generation, feedback-guided mutation and differential testing); it is not a claim of a novel scientific algorithm or a trained neural network.
+
+[![CI](https://github.com/Bin-Zor/GhostBug-AI/actions/workflows/ci.yml/badge.svg)](https://github.com/Bin-Zor/GhostBug-AI/actions)
+
+## V1.0: First scoped portfolio release
+
+[Portfolio overview](docs/PORTFOLIO.md) · [Changelog](CHANGELOG.md) · [Security and limitations](SECURITY.md)
+
+Install from source using `python -m pip install .`, or download the wheel from a successful GitHub Actions run. Then run `ghostbug --version` and `ghostbug-dashboard`. The wheel includes the local web UI. No external runtime dependencies are required. The optional benchmark and browser test dependencies are used for QA only. No PyPI publication or separate GitHub release is implied.
 
 ## V0.6: CI regression gate
 
@@ -44,7 +52,7 @@ CI additionally compiles the checked-in sample C# methods using .NET 10 and veri
 
 - Counterexample minimization: a bounded greedy search simplifies inputs while preserving the exact target and oracle results. The dashboard automatically applies it; the CLI uses `--shrink`. It has its own 200-attempt budget and is not guaranteed to find a global minimum.
 - Persistent policy: explicitly opt in with `--strategy learned --policy-file .ghostbug/policy.json`. Stores aggregate action counts and rewards, not expressions or input data. The previous policy is reported via its usage count. Use a fresh policy file to reproduce a fresh run; archive the initial state for exact replay. Single-writer local use only. No guarantee that reuse improves accuracy.
-- CI gate: `--fail-on-bug` returns exit status 1 when a discrepancy is discovered (normal mode returns 0). Benchmark mode remains informational.
+- CI gate: `--fail-on-bug` returns exit status 1 when a discrepancy is discovered, or 2 when oracle evaluations are invalid (normal mode returns 0). Benchmark mode remains informational.
 - CI now includes a real Chromium end-to-end test, report download and regression export.
 
 Example:
