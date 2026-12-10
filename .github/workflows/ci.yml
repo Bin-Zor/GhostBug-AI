@@ -20,6 +20,16 @@ jobs:
       - run: python -m ghostbug examples/shipping.json --budget 200 --benchmark 30 --output benchmark-ci.json
       - name: Comparative benchmark (five strategies)
         run: python -m ghostbug.benchmark examples/benchmark-suite.json --budget 150 --trials 10 --seed 7 --output benchmark-v05.json
+      - name: Verify installable package and regression gate
+        shell: bash
+        run: |
+          python -m pip install .
+          set +e
+          ghostbug-ci examples/ci/config.json --json reports/results.json --junit reports/results.xml --sarif reports/results.sarif
+          code=$?
+          set -e
+          test "$code" -eq 1
+          python -c "import json; assert json.load(open('reports/results.json'))['summary']['discrepancies'] == 2"
       - name: Analyze C# files
         run: python -m ghostbug.csharp_file examples/csharp/Target.cs examples/csharp/Oracle.cs examples/csharp/bounds.json --output csharp-report.json
       - uses: actions/setup-dotnet@v5
@@ -37,3 +47,4 @@ jobs:
             benchmark-ci.json
             csharp-report.json
             benchmark-v05.json
+            reports/

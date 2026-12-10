@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "defaults": {
+    "budget": 200,
+    "seed": 7,
+    "strategy": "guided"
+  },
+  "cases": [
+    {
+      "id": "pricing",
+      "kind": "expression",
+      "spec": "pricing.json"
+    },
+    {
+      "id": "eligibility",
+      "kind": "expression",
+      "spec": "eligibility.json"
+    },
+    {
+      "id": "csharp-discount",
+      "kind": "csharp",
+      "target": "Target.cs",
+      "oracle": "Oracle.cs",
+      "bounds": "bounds.json"
+    }
+  ]
+}

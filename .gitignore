@@ -13,3 +13,7 @@ csharp-report.json
 
 benchmark-v05.json
 .hypothesis/
+
+reports/
+build/
+dist/

@@ -1,9 +1,25 @@
 [project]
 name = "ghostbug-ai"
-version = "0.5.0"
+version = "0.6.0"
 description = "Explainable adaptive search for logical bugs in bounded integer expressions"
 requires-python = ">=3.10"
 dependencies = []
 
 [project.optional-dependencies]
 benchmark = ["hypothesis==6.135.9"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project.scripts]
+ghostbug = "ghostbug.__main__:main"
+ghostbug-ci = "ghostbug.integration:main"
+ghostbug-dashboard = "ghostbug.dashboard:main"
+
+[tool.setuptools.packages.find]
+include = ["ghostbug*"]
+exclude = ["tests*"]
+
+[tool.setuptools.package-data]
+ghostbug = ["web/*.html", "web/*.css", "web/*.js"]

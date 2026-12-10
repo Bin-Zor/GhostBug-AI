@@ -1,0 +1,11 @@
+{
+  "name": "Pricing",
+  "inputs": {
+    "amount": [
+      0,
+      1000
+    ]
+  },
+  "target": "amount - 25 if amount > 250 else amount",
+  "oracle": "amount - 25 if amount >= 250 else amount"
+}

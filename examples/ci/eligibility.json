@@ -1,0 +1,11 @@
+{
+  "name": "Eligibility",
+  "inputs": {
+    "age": [
+      0,
+      120
+    ]
+  },
+  "target": "age >= 18",
+  "oracle": "age > 17"
+}

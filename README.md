@@ -1,8 +1,19 @@
 # GhostBug AI — Adaptive Logical Bug Discovery
 
-Portfolio project 02 · Bin-Zor · v0.5.0
+Portfolio project 02 · Bin-Zor · v0.6.0
 
 GhostBug is an explainable search-based software testing prototype. Given a bounded integer input domain, a candidate implementation and a trusted reference expression (oracle), it generates counterexamples to the candidate. It uses no LLM, external service, or paid API. The custom search combines established techniques (branch distance, boundary-value generation, feedback-guided mutation and differential testing); it is not a claim of a novel scientific algorithm or a trained neural network.
+
+## V0.6: CI regression gate
+
+Batch expression and C# source-pair analysis, with machine-readable JSON, JUnit XML and SARIF reports and explicit exit codes.
+
+```bash
+python -m pip install .
+ghostbug-ci examples/ci/config.json --json reports/results.json --junit reports/results.xml --sarif reports/results.sarif
+```
+
+The example intentionally finds two discrepancies and exits 1. See [CI integration](docs/CI-INTEGRATION.md) for the configuration, privacy considerations, limitations and a sample workflow. This is a local/CI integration prototype, not a fully general enterprise scanner.
 
 ## V0.5: Comparative benchmark
 
